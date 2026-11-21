@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { toRef } from "vue"
+
 import { Beatmap } from "@/api"
 import { beatmapDuration } from "@/utils"
-import { toRef } from "vue"
 
 const props = defineProps<{
   beatmap: Beatmap

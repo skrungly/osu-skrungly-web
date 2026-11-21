@@ -1,15 +1,14 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-
-import * as api from '../api'
-import PlayerActivityIndicator from '@/components/PlayerActivityIndicator.vue'
-import PlayerAvatar from '@/components/PlayerAvatar.vue'
-import Section from '@/components/Section.vue'
-import GameModeRadioButtons from '@/components/GameModeRadioButtons.vue'
+import { ref, watch } from "vue"
 import { useRoute, useRouter } from 'vue-router'
-import { auth } from '@/store'
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
+
+import * as api from "@/api"
+
+import PlayerActivityIndicator from "@/components/players/PlayerActivityIndicator.vue"
+import PlayerAvatar from "@/components/players/PlayerAvatar.vue"
+import Section from "@/components/Section.vue"
+import GameModeRadioButtons from "@/components/GameModeRadioButtons.vue"
 
 const route = useRoute()
 const router = useRouter()

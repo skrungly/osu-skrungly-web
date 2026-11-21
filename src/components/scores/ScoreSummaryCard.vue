@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { computed } from "vue"
+
 import { getModString, Score, SCORE_GRADES } from "@/api"
-import PlayerAvatar from "./PlayerAvatar.vue"
-import { timeAgo } from "@/utils.js"
-import { computed } from "vue";
-import ScoreRankingOverlay from "./ScoreRankingOverlay.vue"
+import { timeAgo } from "@/utils"
+
+import PlayerAvatar from "../players/PlayerAvatar.vue"
+import ScoreRankingOverlay from "../scores/ScoreRankingOverlay.vue"
 
 const props = defineProps<{
   score?: Score

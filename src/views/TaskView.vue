@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useRoute } from "vue-router"
 
-import TaskMonitor from "@/components/TaskMonitor.vue"
+import TaskMonitor from "@/components/tasks/TaskMonitor.vue"
 
 const route = useRoute()
 </script>

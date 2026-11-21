@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, toRef } from "vue"
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
+
 import { timeAgo } from "@/utils"
 import { Beatmap, Score, getModString } from "@/api"
-import PlayerAvatar from "./PlayerAvatar.vue"
-import ScoreRankingOverlay from "./ScoreRankingOverlay.vue"
+
+import PlayerAvatar from "../players/PlayerAvatar.vue"
+import ScoreRankingOverlay from "../scores/ScoreRankingOverlay.vue"
 
 const props = defineProps<{
   map: Beatmap,

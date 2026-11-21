@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 import { onMounted, ref } from "vue"
 
 import * as api from "@/api"
-import MapSummaryCard from "@/components/MapSummaryCard.vue"
-import Section from '@/components/Section.vue'
+
+import MapSummaryCard from "@/components/maps/MapSummaryCard.vue"
+import Section from "@/components/Section.vue"
 
 const GLOBAL_STATS_NAMES: { [K in keyof Partial<api.GlobalStats>]: string } = {
   pp: "pp earned",

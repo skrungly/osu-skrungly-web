@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { GameMode } from "@/api"
+
 import RadioButtons from "./RadioButtons.vue"
 
 const props = defineProps<{

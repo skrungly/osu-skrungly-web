@@ -1,5 +1,6 @@
 <script lang="ts" setup>
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from "vue-router"
+
 import * as api from "@/api"
 
 const route = useRoute()

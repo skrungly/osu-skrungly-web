@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 
 import * as api from "@/api"
-import { inputStateFactory } from '@/utils'
+import { inputStateFactory } from "@/utils"
 import { auth } from "@/store"
-import Section from './Section.vue'
+
+import Section from "../Section.vue"
 
 const password = inputStateFactory("")
 const repeatPassword = inputStateFactory<string>("")

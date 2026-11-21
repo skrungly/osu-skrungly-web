@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import * as api from "@/api"
 import { ref, toRef, watch } from "vue"
-import ScoreSummaryCard from "./ScoreSummaryCard.vue"
-import PaginationButtons from "./PaginationButtons.vue"
+
+import * as api from "@/api"
+
+import ScoreSummaryCard from "../scores/ScoreSummaryCard.vue"
+import PaginationButtons from "../PaginationButtons.vue"
 
 const RANKED_SORTS: api.ScoreSortOption[] = ["pp", "score", "combo"]
 

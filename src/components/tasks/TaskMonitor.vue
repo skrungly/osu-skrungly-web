@@ -2,7 +2,7 @@
 import { onMounted, onUnmounted, ref } from "vue"
 import * as api from "@/api"
 import { ValidationStyle } from "@/utils"
-import Section from "./Section.vue";
+import Section from "@/components/Section.vue"
 
 const props = defineProps(["task"])
 
@@ -77,6 +77,7 @@ onUnmounted(() => clearInterval(intervalId))
   flex-flow: column;
   align-items: center;
   width: 25rem;
+  overflow: hidden;
 }
 
 .task__info {

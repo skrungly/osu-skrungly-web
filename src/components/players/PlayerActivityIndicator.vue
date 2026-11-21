@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { computed } from "vue"
+
 import * as api from "@/api"
 import { timeAgo } from "@/utils"
-import { computed } from "vue"
 
 const props = defineProps<{
   player: api.Player,

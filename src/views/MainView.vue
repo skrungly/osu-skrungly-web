@@ -4,7 +4,8 @@ import { ref, watch } from "vue"
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 
 import { auth } from "@/store"
-import LoginModal from "@/components/LoginModal.vue"
+
+import LoginModal from "@/components/players/LoginModal.vue"
 
 const AVATAR_URL = import.meta.env.VITE_AVATAR_URL
 const GITHUB_URL = import.meta.env.VITE_GITHUB_URL

@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T">
-import { ref, toRef } from 'vue'
+import { ref, toRef } from "vue"
 
 const props = defineProps<{
   options: Record<string, T>

@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { ref, watch } from "vue"
 import { useRoute } from "vue-router"
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
+import * as api from "@/api"
+import { auth } from "@/store"
+import { inputStateFactory } from "@/utils"
 
-import * as api from "@/api";
-import { auth } from "@/store";
-import AccountModal from "@/components/AccountModal.vue"
-import PlayerScoreList from "@/components/PlayerScoreList.vue"
-import { inputStateFactory } from "@/utils";
-import PlayerActivityIndicator from "@/components/PlayerActivityIndicator.vue";
-import Section from "@/components/Section.vue";
+import Section from "@/components/Section.vue"
 import GameModeRadioButtons from "@/components/GameModeRadioButtons.vue"
+import AccountModal from "@/components/players/AccountModal.vue"
+import PlayerScoreList from "@/components/players/PlayerScoreList.vue"
+import PlayerActivityIndicator from "@/components/players/PlayerActivityIndicator.vue"
 
 const AVATAR_URL = import.meta.env.VITE_AVATAR_URL
 const GAME_MODES = ["osu!", "taiko", "catch", "mania", "relax"]

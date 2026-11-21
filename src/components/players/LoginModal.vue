@@ -4,7 +4,8 @@ import { computed, ref, watch } from "vue"
 import * as api from "@/api"
 import { inputStateFactory } from "@/utils"
 import { auth } from "@/store"
-import Section from "./Section.vue"
+
+import Section from "../Section.vue"
 
 const AVATAR_URL = import.meta.env.VITE_AVATAR_URL
 

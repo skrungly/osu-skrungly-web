@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import * as api from "@/api"
-import RadioButtons from "@/components/RadioButtons.vue"
-import ScoreList from "@/components/ScoreList.vue"
-import Section from "@/components/Section.vue"
-import MapStatsSection from "@/components/MapStatsSection.vue"
-import { auth } from "@/store"
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 import { computed, ref, watch } from "vue"
 import { useRoute, useRouter } from "vue-router"
+
+import * as api from "@/api"
+import { auth } from "@/store"
+
+import RadioButtons from "@/components/RadioButtons.vue"
+import Section from "@/components/Section.vue"
+import ScoreList from "@/components/scores/ScoreList.vue"
+import MapStatsSection from "@/components/maps/MapStatsSection.vue"
 
 const route = useRoute()
 const router = useRouter()

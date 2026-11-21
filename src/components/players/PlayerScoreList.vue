@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ref, toRef, watch } from "vue"
-
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 
 import * as api from "@/api"
-import MapSummaryCard from "@/components/MapSummaryCard.vue"
+
+import MapSummaryCard from "../maps/MapSummaryCard.vue"
 
 const props = defineProps<{
   player: api.Player,
