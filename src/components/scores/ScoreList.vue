@@ -25,7 +25,7 @@ const sort = toRef(props, "sort")
 const scores = ref<api.Score[]>([])
 
 const errorMessage = ref<string | null>(null)
-const loading = ref(false)
+const loading = ref(true)
 
 const chosenPage = ref<number>(1)
 const fetchedPage = ref<number | null>(null)
@@ -53,7 +53,7 @@ async function fetchScores(reset: boolean = false) {
     page: page - 1,
     limit: props.pageLimit,
     status: props.status ?? (
-      sort.value == "pp"
+      sort.value == "score"
       ? api.ScoreStatusQuery.Best
       : api.ScoreStatusQuery.Passed
     ),
@@ -61,6 +61,7 @@ async function fetchScores(reset: boolean = false) {
 
   const response = await api.get("/scores", params)
 
+  // do nothing if this is not the newest page request
   if (fetchedPage.value !== page) {
     return
   }
@@ -70,26 +71,28 @@ async function fetchScores(reset: boolean = false) {
     return
   }
 
-  let fetchedScores = await response.json() as api.Score[]
+  let newScores = await response.json() as api.Score[]
 
   if (reset) {
     finalPage.value = null
   }
 
-  if (fetchedScores.length == 0) {
+  if (newScores.length == 0) {
+    // we went past the last page or there are none
     finalPage.value = Math.max(1, page - 1)
     page = finalPage.value
 
-  } else if (fetchedScores.length < props.pageLimit) {
+  } else if (newScores.length < props.pageLimit) {
+    // there are no more pages
     finalPage.value = page
+
+  }
+
+  if (reset || newScores.length > 0) {
+    scores.value = newScores
   }
 
   chosenPage.value = page
-
-  if (fetchedScores.length || reset) {
-    scores.value = fetchedScores
-  }
-
   errorMessage.value = null
   loading.value = false
 }
@@ -101,38 +104,46 @@ watch([player, map, mode], () => fetchScores(true), { immediate: true })
 <template>
   <span v-if="errorMessage" class="error-text">{{ errorMessage }}</span>
 
-  <div class="score-page">
-    <!-- TODO: use skeleton layout to set height, rather than styling it like this -->
-    <div class="score-list" :class="{ 'loading': loading }">
-      <ScoreSummaryCard
-        v-for="index in pageLimit"
-        :score="scores[index - 1]"
-        :rank="scoreRank(index) ?? undefined"
-      />
+  <div v-if="scores" class="score-section">
+    <div class="score-page">
+      <div class="score-list" :class="{ 'loading': loading }">
+        <ScoreSummaryCard
+          v-for="index in (finalPage == 1 ? scores.length : pageLimit)"
+          :score="scores[index - 1]"
+          :rank="scoreRank(index) ?? undefined"
+          :background="!map"
+        />
+      </div>
     </div>
 
-    <PaginationButtons v-model="chosenPage" :final-page="finalPage"/>
+    <PaginationButtons
+      v-if="finalPage != 1"
+      v-model="chosenPage"
+      :final-page="finalPage"
+      :loading="loading"
+    />
   </div>
 </template>
 
 <style lang="scss" scoped>
-.score-page {
+.score-section {
   display: flex;
   flex-flow: column;
   gap: 0.5rem;
-  overflow: auto;
   min-width: 100%;
+  overflow: hidden;
+}
+
+.score-page {
+  overflow: auto;
 }
 
 .score-list {
   display: inline-flex;
   flex-flow: column;
   min-width: 100%;
-}
-
-.show-more-button {
-  padding: 0.25rem;
-  margin: auto;
+  width: fit-content;
+  gap: 0.5rem;
 }
 
 .error-text {
