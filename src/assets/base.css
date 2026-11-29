@@ -173,51 +173,6 @@ a {
     opacity 0.25s;
 }
 
-.modal section {
-  margin: 10vh 0 0 0;
-  max-width: calc(100vw - 4 * var(--section-margin));
-  text-align: center;
-
-  transition: margin-top 0.25s ease;
-  box-shadow: var(--shadow-medium), var(--shadow-large);
-}
-
-.modal section form {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.5rem;
-
-  label {
-    margin-top: 0.5rem;
-  }
-
-  button {
-    align-self: center;
-    margin-top: 0.5rem;
-  }
-
-  .inline-button {
-    display: flex;
-    align-items: center;
-
-    input {
-      margin: 0;
-      flex-grow: 1
-    }
-  }
-}
-
-.modal--hidden {
-  opacity: 0%;
-  visibility: hidden;
-}
-
-.modal--hidden section {
-  margin-top: 10rem;
-  transition: margin-top 0.25s ease 0.25s;
-}
-
 .error, input:focus.error, textarea:focus.error {
   border: 0.0625rem solid var(--text-colour-error);
   transition: border 0.25s;

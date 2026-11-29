@@ -64,10 +64,7 @@ watch(() => auth.player, () => showLoginModal.value = false)
       <img :src="STATUS_URL"></img>
     </footer>
 
-    <!-- TODO: move <div class="modal"> into the modal components? -->
-    <div @click="() => showLoginModal = false" class="modal" :class="{'modal--hidden': !showLoginModal}">
-      <LoginModal v-on:click.stop />
-    </div>
+    <LoginModal v-model:open="showLoginModal"/>
   </div>
 </template>
 

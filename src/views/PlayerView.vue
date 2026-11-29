@@ -349,13 +349,7 @@ watch(() => auth.player, resetInfoEdits)
     </Section>
   </div>
 
-  <div
-    @click="() => showAccountModal = false"
-    class="modal"
-    :class="{'modal--hidden': !showAccountModal}"
-  >
-    <AccountModal v-on:click.stop @close="() => showAccountModal = false" />
-  </div>
+  <AccountModal v-model:open="showAccountModal"/>
 </template>
 
 <style lang="scss" scoped>

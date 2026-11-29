@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue"
+import { computed, ref, toRef, watch } from "vue"
 
 import * as api from "@/api"
 import { inputStateFactory } from "@/utils"
 import { auth } from "@/store"
 
 import Section from "../Section.vue"
+import Modal from "../Modal.vue"
 
 const AVATAR_URL = import.meta.env.VITE_AVATAR_URL
+
+const modalOpen = defineModel<boolean>("open")
 
 const username = inputStateFactory("")
 const password = inputStateFactory("")
@@ -96,38 +99,59 @@ watch(() => username.value, checkUsername)
 </script>
 
 <template>
-  <Section class="login-modal" :banner-src="chosenPlayerBannerSrc" :fallback-src="`${AVATAR_URL}/banners/default.jpg`">
-    <template #banner class="section__banner">
-      <div class="avatar-preview" :class="{'avatar-preview--hidden': hideAvatar}">
-        <img
-          v-if="chosenPlayer"
-          @load="() => hideAvatar = false"
-          :src="`${AVATAR_URL}/${chosenPlayer.id}`"
-        />
-      </div>
-    </template>
+  <Modal v-model:open="modalOpen">
+    <Section class="login-modal" :banner-src="chosenPlayerBannerSrc" :fallback-src="`${AVATAR_URL}/banners/default.jpg`">
+      <template #banner class="section__banner">
+        <div class="avatar-preview" :class="{'avatar-preview--hidden': hideAvatar}">
+          <img
+            v-if="chosenPlayer"
+            @load="() => hideAvatar = false"
+            :src="`${AVATAR_URL}/${chosenPlayer.id}`"
+          />
+        </div>
+      </template>
 
-    <form @submit.prevent="attemptLogin" class="login-form">
-      <label for="username">username</label>
-      <input v-model="username.value" id="username" type="text" :class="username.style">
-      <span class="error-text" :class="{'error-text--hidden': !username.style.error}">{{ username.errorMessage }}</span>
+      <form @submit.prevent="attemptLogin" class="login-form">
+        <label for="username">username</label>
+        <input v-model="username.value" id="username" type="text" :class="username.style">
+        <span class="error-text" :class="{'error-text--hidden': !username.style.error}">{{ username.errorMessage }}</span>
 
-      <label for="password">password</label>
-      <input v-model="password.value" id="password" type="password" :class="password.style">
-      <span class="error-text" :class="{'error-text--hidden': !password.style.error}">{{ password.errorMessage }}</span>
+        <label for="password">password</label>
+        <input v-model="password.value" id="password" type="password" :class="password.style">
+        <span class="error-text" :class="{'error-text--hidden': !password.style.error}">{{ password.errorMessage }}</span>
 
-      <button class="highlight-button" type="submit">login</button>
-    </form>
-  </Section>
+        <button class="highlight-button" type="submit">login</button>
+      </form>
+    </Section>
+  </Modal>
 </template>
 
 <style lang="scss" scoped>
 .login-modal {
   width: 18rem;
+  margin: 10vh 0 0 0;
+  max-width: calc(100vw - 4 * var(--section-margin));
+  text-align: center;
+
+  transition: margin-top 0.25s ease;
+  box-shadow: var(--shadow-medium), var(--shadow-large);
 }
 
 .login-form {
   margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+
+  label {
+    margin-top: 0.5rem;
+  }
+
+  button {
+    align-self: center;
+    margin-top: 0.5rem;
+  }
 }
 
 .avatar-preview {
