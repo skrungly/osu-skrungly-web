@@ -3,7 +3,7 @@ import { ref, toRef, watch } from "vue"
 
 import * as api from "@/api"
 
-import ScoreSummaryCard from "../scores/ScoreSummaryCard.vue"
+import PlayerScoreSummaryCard from "./PlayerScoreSummaryCard.vue"
 import PaginationButtons from "../PaginationButtons.vue"
 
 const RANKED_SORTS: api.ScoreSortOption[] = ["pp", "score", "combo"]
@@ -107,7 +107,7 @@ watch([player, map, mode], () => fetchScores(true), { immediate: true })
   <div v-if="scores" class="score-section">
     <div class="score-page">
       <div class="score-list" :class="{ 'loading': loading }">
-        <ScoreSummaryCard
+        <PlayerScoreSummaryCard
           v-for="index in (finalPage == 1 ? scores.length : pageLimit)"
           :score="scores[index - 1]"
           :rank="scoreRank(index) ?? undefined"

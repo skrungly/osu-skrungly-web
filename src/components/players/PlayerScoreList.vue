@@ -4,7 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 
 import * as api from "@/api"
 
-import MapSummaryCard from "../maps/MapSummaryCard.vue"
+import MapScoreSummaryCard from "../scores/MapScoreSummaryCard.vue"
 
 const props = defineProps<{
   player: api.Player,
@@ -72,12 +72,11 @@ watch([player, mode], () => fetchScores(true), { immediate: true })
   <h2 v-if="props.sort == 'pp'"><FontAwesomeIcon icon="trophy" />top plays</h2>
   <h2 v-if="props.sort == 'recent'"><FontAwesomeIcon icon="clock-rotate-left" />recent plays</h2>
   <div class="score-list" :class="{'loading': loading}">
-    <MapSummaryCard
+    <MapScoreSummaryCard
       v-if="scores.length"
       v-for="(score, index) in scores"
-      :map="score.beatmap"
       :score="score"
-      :rank="props.sort == 'pp' ? index + 1 : null"
+      :rank="props.sort == 'score' || props.sort == 'pp' ? index + 1 : undefined"
       :show-player="false"
     />
 

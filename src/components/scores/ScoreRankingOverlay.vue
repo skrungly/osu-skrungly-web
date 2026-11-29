@@ -1,11 +1,9 @@
 <script setup lang="ts">
-const props = defineProps<{
-  ranking: number
-}>()
+const props = defineProps<{ rank: number }>()
 </script>
 
 <template>
-  <div class="ranking-overlay">#{{ ranking }}</div>
+  <div class="ranking-overlay">#{{ rank }}</div>
 </template>
 
 <style lang="scss" scoped>
@@ -14,11 +12,11 @@ const props = defineProps<{
   justify-content: center;
   align-items: center;
 
-  background-color: #00000080;
+  color: var(--text-colour-primary);
+  background-color: hsla(0, 0%, 0%, 40%);
 
-  font-size: 1.25rem;
+  font-size: 1.1rem;
   font-weight: bold;
-  text-shadow: var(--shadow-text);
 
   opacity: 0;
   transition: opacity 0.25s;
@@ -27,5 +25,11 @@ const props = defineProps<{
 
 .ranking-overlay:hover {
   opacity: 1;
+}
+
+@media screen and (max-width: 35em) {
+  .ranking-overlay {
+    font-size: 1rem;
+  }
 }
 </style>

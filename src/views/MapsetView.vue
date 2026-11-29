@@ -100,7 +100,7 @@ watch(() => route.params.id, fetchMapset, { immediate: true })
 
   <Section v-if="beatmap" class="score-section" allow-full-width>
     <div class="score-section__header">
-      <h2><FontAwesomeIcon icon="trophy"/>top plays</h2>
+      <h2><FontAwesomeIcon icon="trophy"/>leaderboard</h2>
       <RadioButtons
         v-model="globalScores"
         :options="{ global: true, personal: false }"
