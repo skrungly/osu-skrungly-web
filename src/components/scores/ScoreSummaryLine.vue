@@ -25,7 +25,7 @@ const props = defineProps<{ score: api.Score }>()
 }
 
 .score-summary span {
-  color: var(--text-colour-secondary);
+  color: var(--text-colour-primary);
 }
 
 .score-summary__grade[data-grade="SH"],

@@ -10,8 +10,8 @@ import { inputStateFactory } from "@/utils"
 import Section from "@/components/Section.vue"
 import GameModeRadioButtons from "@/components/GameModeRadioButtons.vue"
 import AccountModal from "@/components/players/AccountModal.vue"
-import PlayerScoreList from "@/components/players/PlayerScoreList.vue"
 import PlayerActivityIndicator from "@/components/players/PlayerActivityIndicator.vue"
+import ScoreList from "@/components/scores/ScoreList.vue"
 
 const AVATAR_URL = import.meta.env.VITE_AVATAR_URL
 const GAME_MODES = ["osu!", "taiko", "catch", "mania", "relax"]
@@ -330,11 +330,13 @@ watch(() => auth.player, resetInfoEdits)
   </Section>
 
   <Section v-if="playerInfo" allow-full-width>
-    <PlayerScoreList :player="playerInfo" :mode="currentMode" sort="pp" />
+    <h2 class="score-list__header"><FontAwesomeIcon icon="trophy"/> top plays</h2>
+    <ScoreList :player="playerInfo" :mode="currentMode" sort="pp" :status="api.ScoreStatusQuery.Best" :page-limit="10"/>
   </Section>
 
   <Section v-if="playerInfo" allow-full-width>
-    <PlayerScoreList :player="playerInfo" :mode="currentMode" sort="recent" />
+    <h2 class="score-list__header"><FontAwesomeIcon icon="clock-rotate-left"/> recent plays</h2>
+    <ScoreList :player="playerInfo" :mode="currentMode" sort="recent" :page-limit="10"/>
   </Section>
 
   <div v-if="currentlyEditing" class="edit-controls" :class="{'edit-controls--hidden': !unsavedChanges}">
@@ -505,6 +507,10 @@ watch(() => auth.player, resetInfoEdits)
     opacity 0.5s ease,
     visibility 0s ease 0.5s,
     bottom 0s ease 0.5s;
+}
+
+.score-list__header {
+  font-size: 1.25rem;
 }
 
 @media screen and (max-width: 50em) {

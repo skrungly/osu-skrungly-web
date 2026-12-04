@@ -5,6 +5,7 @@ import * as api from "@/api"
 
 import PlayerScoreSummaryCard from "./PlayerScoreSummaryCard.vue"
 import PaginationButtons from "../PaginationButtons.vue"
+import MapScoreSummaryCard from "./MapScoreSummaryCard.vue"
 
 const RANKED_SORTS: api.ScoreSortOption[] = ["pp", "score", "combo"]
 
@@ -107,12 +108,23 @@ watch([player, map, mode], () => fetchScores(true), { immediate: true })
   <div v-if="scores" class="score-section">
     <div class="score-page">
       <div class="score-list" :class="{ 'loading': loading }">
-        <PlayerScoreSummaryCard
-          v-for="index in (finalPage == 1 ? scores.length : pageLimit)"
-          :score="scores[index - 1]"
-          :rank="scoreRank(index) ?? undefined"
-          :background="!map"
-        />
+        <div v-for="index in (finalPage == 1 ? scores.length : pageLimit)">
+          <!-- focus on player info if we're showing a map leaderboard or frontpage pb's -->
+          <PlayerScoreSummaryCard
+            v-if="map || sort == 'frontpage'"
+            :score="scores[index - 1]"
+            :rank="scoreRank(index) ?? undefined"
+            :background="!map"
+            class="score-card"
+          />
+
+          <MapScoreSummaryCard
+            v-else
+            :score="scores[index - 1]"
+            :rank="scoreRank(index) ?? undefined"
+            class="score-card"
+          />
+        </div>
       </div>
     </div>
 
@@ -135,14 +147,13 @@ watch([player, map, mode], () => fetchScores(true), { immediate: true })
 }
 
 .score-page {
-  overflow: auto;
+  overflow: hidden;
 }
 
 .score-list {
-  display: inline-flex;
+  display: flex;
   flex-flow: column;
-  min-width: 100%;
-  width: fit-content;
+  max-width: 100%;
   gap: 0.5rem;
 }
 

@@ -26,17 +26,17 @@ const timestamp = computed(
       <ScoreRankingOverlay v-if="rank" :rank="rank" class="score-card__rank"/>
     </div>
 
-    <div class="score-info">
-      <RouterLink :to="`/players/${score.player.name}`" class="score-info__player">{{ score.player.name }}</RouterLink>
+    <div class="score-card__body">
+      <RouterLink :to="`/players/${score.player.name}`" class="score-card__player">{{ score.player.name }}</RouterLink>
 
       <ScoreSummaryLine :score="score"/>
 
-      <span v-if="timestamp" class="score-info--tertiary" :title="timestamp.toLocaleString()">
+      <span v-if="timestamp" class="score-card--tertiary" :title="timestamp.toLocaleString()">
         played {{ timeAgo.format(timestamp) }}
       </span>
     </div>
 
-    <span class="score-info__pp">{{ score.pp.toFixed(0).toLocaleString() }}pp</span>
+    <span class="score-card__pp">{{ score.pp.toFixed(0).toLocaleString() }}pp</span>
   </SummaryCard>
 
   <SummaryCard v-else empty/>
@@ -68,30 +68,40 @@ const timestamp = computed(
   opacity: 100%;
 }
 
-.score-info {
+.score-card__body {
   display: flex;
   flex-flow: column;
   font-size: 0.9rem;
   margin-right: auto;
+  overflow: auto;
 }
 
-.score-info__stats {
+.score-card__stats {
   color: var(--text-colour-tertiary);
 }
 
-.score-info__player, .score-info__pp {
+.score-card__player, .score-card__pp {
   font-size: 1.1rem;
+
+  // stop invisible width obstructing the top of the score card
+  max-width: fit-content;
 }
 
-.score-info--secondary {
+// when hovering over the username or avatar, underline the username
+.score-card__player:hover,
+.score-card__avatar:hover ~ .score-card__body .score-card__player {
+  text-decoration: underline;
+}
+
+.score-card--secondary {
   color: var(--text-colour-secondary);
 }
 
-.score-info--secondary.highlight-text {
+.score-card--secondary.highlight-text {
   opacity: 90%;
 }
 
-.score-info--tertiary {
+.score-card--tertiary {
   color: var(--text-colour-tertiary);
 }
 
@@ -100,15 +110,19 @@ const timestamp = computed(
     gap: 0.5rem;
   }
 
-  .score-info__player, .score-info__pp {
+  .score-card__player, .score-card__pp {
     font-size: 1rem;
   }
 
-  .score-info__stats {
+  .score-card__pp {
+    margin: 0 0.5rem;
+  }
+
+  .score-card__stats {
     font-size: 0.8rem;
   }
 
-  .score-info--tertiary {
+  .score-card--tertiary {
     display: none;
   }
 }

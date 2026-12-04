@@ -13,19 +13,19 @@ const props = defineProps<{
     <SummaryCard class="map-card" :bg-img="`https://assets.ppy.sh/beatmaps/${map.set_id}/covers/cover@2x.jpg`">
       <MapThumbnail :map="map"/>
 
-      <div class="map-info">
-        <div class="map-info--truncate">
-          <span class="map-info__title map-info--truncate">{{ map.title }}</span>
-          <span class="map-info--secondary map-info--truncate"> by {{ map.artist }}</span>
+      <div class="map-card__body">
+        <div class="map-card__title-line map-card--truncate">
+          <span class="map-card__title">{{ map.title }}</span>
+          <span class="map-card__artist"> by {{ map.artist }}</span>
         </div>
 
-        <span class="map-info__diff-name">
-          [<div class="map-info--truncate">
-            <span class="map-info--truncate">{{ map.version }}</span>
+        <span class="map-card__diff-name">
+          [<div class="map-card--truncate">
+            <span class="map-card--truncate">{{ map.version }}</span>
           </div>]
         </span>
 
-        <div class="map-info--secondary map-info--truncate">
+        <div class="map-card--secondary map-card--truncate">
           <!-- standard and catch map info (happens to be the same) -->
           <span v-if="map.mode == 0 || map.mode == 2">
             CS{{ map.cs }} AR{{ map.ar }} OD{{ map.od }} HP{{ map.hp }}
@@ -47,7 +47,7 @@ const props = defineProps<{
 
       <div v-if="map.popularity" class="map-card__play-count">
         <span>{{ map.popularity }} players</span>
-        <span class="map-info--secondary">with {{ map.passes }} scores</span>
+        <span class="map-card--secondary">with {{ map.passes }} scores</span>
       </div>
 
       <div v-else class="map-card__play-count">
@@ -65,17 +65,17 @@ const props = defineProps<{
   align-items: center;
 }
 
-.map-info {
+.map-card__body {
   overflow: hidden;
   margin-right: auto;
 }
 
-.map-info--secondary {
-  font-size: 1rem;
+.map-card--secondary, .map-card__artist {
+  font-size: 0.9rem;
   color: var(--text-colour-secondary);
 }
 
-.map-info--truncate {
+.map-card--truncate {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -83,12 +83,12 @@ const props = defineProps<{
   min-width: 0;
 }
 
-.map-info__title {
+.map-card__title {
   font-size: 1.1rem;
 }
 
-.map-info__diff-name {
-  color: var(--text-colour-secondary);
+.map-card__diff-name {
+  color: var(--text-colour-primary);
   display: flex;
   align-items: baseline;
 }
@@ -102,16 +102,20 @@ const props = defineProps<{
 }
 
 @media screen and (max-width: 35em) {
-  .map-info {
+  .map-card__body {
     font-size: 0.9rem;
   }
 
-  .map-info__title {
+  .map-card__title {
     font-size: 1rem;
   }
 
-  .map-info--secondary {
+  .map-card--secondary {
     display: none;
+  }
+
+  .map-card__play-count {
+    font-size: 1rem;
   }
 }
 </style>

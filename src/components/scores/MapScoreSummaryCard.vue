@@ -11,7 +11,7 @@ import PlayerAvatar from "../players/PlayerAvatar.vue"
 import ScoreRankingOverlay from "./ScoreRankingOverlay.vue"
 
 const props = defineProps<{
-  score: Score
+  score?: Score
   rank?: number
   showPlayer?: boolean
 }>()
@@ -22,8 +22,8 @@ const timestamp = computed(
 </script>
 
 <template>
-  <SummaryCard :bg-img="`https://assets.ppy.sh/beatmaps/${score.beatmap.set_id}/covers/cover@2x.jpg`" class="score-card">
-    <div class="score-card__thumbnail">
+  <SummaryCard v-if="score" :bg-img="`https://assets.ppy.sh/beatmaps/${score.beatmap.set_id}/covers/cover@2x.jpg`" class="score-card">
+    <div :class="showPlayer ? 'score-card__avatar' : 'score-card__thumbnail'">
       <PlayerAvatar v-if="showPlayer" :player="score.player" :rank="rank"/>
       <MapThumbnail v-else :map="score.beatmap"/>
       <ScoreRankingOverlay
@@ -56,6 +56,8 @@ const timestamp = computed(
       </div>
     </span>
   </SummaryCard>
+
+  <SummaryCard v-else empty/>
 </template>
 
 <style lang="scss" scoped>
@@ -63,11 +65,15 @@ const timestamp = computed(
   display: flex;
   flex-flow: row;
   align-items: center;
-  gap: 1rem;
-  color: var(--text-colour-tertiary);
+  gap: 0.5rem;
+  color: var(--text-colour-secondary);
 }
 
-.score-card__thumbnail {
+.score-card--secondary, .score-card__diff-name {
+  font-size: 0.9rem;
+}
+
+.score-card__thumbnail, .score-card__avatar {
   position: relative;
   height: 100%;
   aspect-ratio: 1;
@@ -91,7 +97,7 @@ const timestamp = computed(
 }
 
 .score-card__body {
-  flex-grow: 1;
+  margin-right: auto;
   min-width: 0;
   overflow: hidden;
 }
@@ -101,8 +107,19 @@ const timestamp = computed(
   align-items: baseline;
   gap: 0.25rem;
 
+  // stop invisible width obstructing the top of the score card
+  max-width: fit-content;
+
   color: var(--text-colour-secondary);
   font-size: 1rem;
+}
+
+// when hovering over the map name or thumbnail, underline the map
+// name too. note: it wouldn't make sense to underline the map name
+// if a player avatar is shown, so .score-card__avatar is left out.
+.score-card__title-line:hover,
+.score-card__thumbnail:hover ~ .score-card__body .score-card__title-line {
+  text-decoration: underline;
 }
 
 .score-card__title-line span {
@@ -118,7 +135,7 @@ const timestamp = computed(
 
 .score-card__info {
   color: var(--text-colour-secondary);
-  font-size: 1rem;
+  font-size: 0.9rem;
 }
 
 .score-card__pp {
@@ -132,7 +149,7 @@ const timestamp = computed(
 
 @media screen and (max-width: 35em) {
   .score-card {
-    gap: 0.5rem;
+    font-size: 0.9rem;
   }
 
   .score-card--secondary {
