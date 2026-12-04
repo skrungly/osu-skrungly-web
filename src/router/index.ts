@@ -32,9 +32,14 @@ const router = createRouter({
           name: "maps",
           component: () => import("../views/MapView.vue"),
         },
+
         // handle userpage and beatmap redirects from osu client:
         {
           path: "u/:id",
+          redirect: { name: "player" },
+        },
+        {
+          path: "users/:id",
           redirect: { name: "player" },
         },
         {
