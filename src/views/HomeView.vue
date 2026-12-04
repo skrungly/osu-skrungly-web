@@ -71,8 +71,8 @@ onMounted(async () => {
   </Section>
 
   <div class="page-split">
-    <section class="card" v-if="recentScores">
-      <h2><FontAwesomeIcon icon="clock-rotate-left" />recent pb scores</h2>
+    <section class="card flex-column" v-if="recentScores">
+      <span class="text--section-title"><FontAwesomeIcon icon="clock-rotate-left" />recent pb scores</span>
       <div class="info-list">
         <MapScoreSummaryCard
           v-for="score in recentScores"
@@ -83,8 +83,8 @@ onMounted(async () => {
       </div>
     </section>
 
-    <section class="card" v-if="popularMaps">
-      <h2><FontAwesomeIcon icon="music" />most popular maps</h2>
+    <section class="card flex-column" v-if="popularMaps">
+      <span class="text--section-title"><FontAwesomeIcon icon="music" />most popular maps</span>
       <div class="info-list">
         <MapSummaryCard v-for="map in popularMaps" :map="map"/>
       </div>
@@ -110,7 +110,6 @@ onMounted(async () => {
   display: flex;
   flex-flow: column;
   gap: 1rem;
-  margin-top: 1.5rem;
 }
 
 @media screen and (max-width: 65em) {

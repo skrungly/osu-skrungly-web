@@ -88,11 +88,11 @@ watch([chosenMode, chosenSort], fetchPlayers, { immediate: true })
         <div class="player-info__text"></div>
 
         <!-- not the prettiest but these buttons need revamping anyways -->
-        <button @click="chosenSort = 'pp'" :class="{ 'highlight-text': chosenSort == 'pp' }">pp</button>
-        <button @click="chosenSort = 'plays'" :class="{ 'highlight-text': chosenSort == 'plays' }">plays</button>
+        <button class="button" @click="chosenSort = 'pp'" :class="{ 'text--highlight': chosenSort == 'pp' }">pp</button>
+        <button class="button" @click="chosenSort = 'plays'" :class="{ 'text--highlight': chosenSort == 'plays' }">plays</button>
       </div>
 
-      <span v-if="errorMessage" class="error-text">{{ errorMessage }}</span>
+      <span v-if="errorMessage" class="text--error">{{ errorMessage }}</span>
 
       <div class="player-info" v-if="players" v-for="(player, index) of players">
         <div class="player-info__rank">#{{ index + 1 }}</div>

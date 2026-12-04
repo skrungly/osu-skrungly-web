@@ -22,27 +22,27 @@ watch(() => auth.player, () => showLoginModal.value = false)
   <div v-if="route" class="page">
     <header v-if="!route.meta.standalone">
       <nav>
-        <h1 class="highlight-text"><RouterLink to="/">osu!skrungly</RouterLink></h1>
+        <h1 class="text--highlight"><RouterLink to="/">osu!skrungly</RouterLink></h1>
 
         <div class="nav__links">
-          <RouterLink to="/" exact-active-class="nav__link--active" exact>
+          <RouterLink to="/" class="button" exact-active-class="nav__link--active" exact>
             <FontAwesomeIcon icon="chart-simple" />
-            <span>stats!</span>
+            <span class="media--desktop">stats!</span>
           </RouterLink>
 
-          <RouterLink to="/players" active-class="nav__link--active">
+          <RouterLink to="/players" class="button" active-class="nav__link--active">
             <FontAwesomeIcon icon="users" />
-            <span>players!</span>
+            <span class="media--desktop">players!</span>
           </RouterLink>
 
           <RouterLink v-if="auth.player" :to="`/u/${auth.player.name}`" class="profile nav__link--split nav__link--active" >
             <img :src="`${AVATAR_URL}/${auth.player.id}`" />
-            <span>{{ auth.player.name }}</span>
+            <span class="media--desktop">{{ auth.player.name }}</span>
           </RouterLink>
 
-          <button v-else @click="() => showLoginModal = true" class="nav__link--split">
+          <button v-else @click="() => showLoginModal = true" class="button nav__link--split">
             <FontAwesomeIcon icon="right-to-bracket" />
-            <span>login!</span>
+            <span class="media--desktop">login!</span>
           </button>
         </div>
       </nav>
@@ -50,7 +50,7 @@ watch(() => auth.player, () => showLoginModal.value = false)
 
     <main>
       <section class="container" v-if="auth.expired">
-        <span class="error-text">login session went mouldy :( sorry</span>
+        <span class="text--error">login session went mouldy :( sorry</span>
       </section>
 
       <RouterView v-slot="{ Component }">
@@ -60,7 +60,7 @@ watch(() => auth.player, () => showLoginModal.value = false)
 
     <footer v-if="!route.meta.standalone">
       <a :href="GITHUB_URL"><FontAwesomeIcon icon="code" />source</a>
-      |
+      <span class="text--tertiary">|</span>
       <img :src="STATUS_URL"></img>
     </footer>
 
@@ -69,26 +69,12 @@ watch(() => auth.player, () => showLoginModal.value = false)
 </template>
 
 <style lang="scss" scoped>
-.page {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: 100vh;
-  gap: var(--section-margin);
-}
-
 header {
   min-height: var(--header-height);
   font-size: 1.25rem;
   background-color: var(--block-bg-colour);
   box-shadow: var(--shadow-medium);
   border-bottom: var(--section-border);
-
-  a {
-    padding: var(--button-padding);
-    text-decoration: none;
-    color: #ffffff;
-  }
 
   h1 {
     font-size: 2rem;
@@ -117,22 +103,13 @@ nav {
   flex-grow: 1;
   align-items: center;
 
-  a {
-    opacity: 45%;
-  }
-
   .nav__link--split {
     margin-left: auto;
   }
 
-  .nav__link--active, a:hover {
+  .nav__link--active {
+    color: var(--text-colour-primary);
     opacity: 100%;
-    transition: 0.1s;
-  }
-
-  .nav__link--disabled, a.nav__link--disabled:hover {
-    opacity: 10%;
-    cursor: not-allowed;
   }
 }
 
@@ -140,10 +117,6 @@ nav {
   .nav__links {
     justify-content: space-around;
     gap: 1.5rem;
-
-    span {
-      display: none;
-    }
 
     .nav__link--split {
       margin-left: 0;

@@ -103,7 +103,7 @@ watch([player, map, mode], () => fetchScores(true), { immediate: true })
 </script>
 
 <template>
-  <span v-if="errorMessage" class="error-text">{{ errorMessage }}</span>
+  <span v-if="errorMessage" class="text--error">{{ errorMessage }}</span>
 
   <div v-if="scores" class="score-section">
     <div class="score-page">

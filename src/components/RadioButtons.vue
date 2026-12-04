@@ -27,11 +27,11 @@ function select(name: string) {
     <div
       v-for="(value, name) in options"
       @click="() => select(name)"
-      class="radio-group__button"
-      :class="{ 'radio-group__button--disabled': disabled?.includes(name) }"
+      class="button radio-group__button"
+      :class="{ 'disabled': disabled?.includes(name) }"
     >
       <input type="radio"/>
-      <label :class="{ 'highlight-text': model == value }">
+      <label :class="{ 'text--highlight': model == value }">
         {{ name }}
       </label>
     </div>
@@ -45,18 +45,13 @@ function select(name: string) {
 }
 
 .radio-group__button {
-  color: var(--text-colour-tertiary);
-  border: none;
   padding: 0.5rem;
   user-select: none;
 }
 
-.radio-group__button, .radio-group__button label {
+.radio-group__button:not(.disabled),
+.radio-group__button:not(.disabled) label {
   cursor: pointer;
-}
-
-.radio-group__button:hover {
-  color: var(--text-colour-secondary);
 }
 
 .radio-group__button input {
@@ -65,12 +60,7 @@ function select(name: string) {
   width: 0;
 }
 
-.radio-group__button--disabled, .radio-group__button--disabled label {
-  cursor: not-allowed;
-  opacity: 50%;
-}
-
-.radio-group__button--disabled:hover {
-  color: var(--text-colour-tertiary);
+.radio-group__button.disabled label {
+  cursor: inherit;
 }
 </style>

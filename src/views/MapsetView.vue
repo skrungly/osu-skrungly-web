@@ -78,29 +78,29 @@ watch(() => route.params.id, fetchMapset, { immediate: true })
 
 <template>
   <Section v-if="mapset.length && beatmap" :style="headerStyle" class="map-header" allow-full-width>
-    <div class="map-header__info">
+    <div class="map-header__info text--shadow">
       <span class="map-header__title">{{ beatmap.artist }} - {{ beatmap.title }}</span>
       <span class="map-header__creator">mapped by {{ beatmap.creator }}</span>
     </div>
 
     <div class="map-header__options">
-      <select class="map-header__select" v-model="beatmap">
+      <select class="select map-header__select" v-model="beatmap">
         <option v-for="map in mapset.sort((a, b) => b.diff - a.diff)" :value="map">{{ map.version }} ({{ map.diff.toFixed(2) }}&starf;)</option>
       </select>
 
-      <div class="map-stats map-stats--desktop">
+      <div class="map-stats media--tablet">
         <MapStatsSection v-if="beatmap" :beatmap="beatmap"/>
       </div>
     </div>
   </Section>
 
-  <Section class="map-stats map-stats--mobile">
+  <Section class="map-stats media--mobile">
     <MapStatsSection v-if="beatmap" :beatmap="beatmap"/>
   </Section>
 
-  <Section v-if="beatmap" class="score-section" allow-full-width>
+  <Section v-if="beatmap" class="flex-column" allow-full-width>
     <div class="score-section__header">
-      <h2><FontAwesomeIcon icon="trophy"/>leaderboard</h2>
+      <span class="text--section-title"><FontAwesomeIcon icon="trophy"/>leaderboard</span>
       <RadioButtons
         v-model="globalScores"
         :options="{ global: true, personal: false }"
@@ -129,10 +129,6 @@ watch(() => route.params.id, fetchMapset, { immediate: true })
 
   background-position: center;
   background-size: cover;
-
-  text-shadow:
-    0px 0px 2px hsl(0, 0%, 15%),
-    0px 1px 4px hsl(0, 0%, 15%);
 }
 
 .map-header__info {
@@ -167,11 +163,7 @@ watch(() => route.params.id, fetchMapset, { immediate: true })
   width: 20rem;
 }
 
-.map-stats {
-  display: none;
-}
-
-.map-stats--desktop {
+.map-stats.media--tablet {
   display: flex;
   flex-flow: column;
   justify-content: end;
@@ -179,19 +171,10 @@ watch(() => route.params.id, fetchMapset, { immediate: true })
   flex-shrink: 0;
 }
 
-.score-section {
-  display: flex;
-  flex-flow: column;
-}
-
 .score-section__header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-}
-
-.score-section__header h2 {
-  font-size: 1.25rem;
 }
 
 @media screen and (max-width: 50em) {
@@ -201,14 +184,6 @@ watch(() => route.params.id, fetchMapset, { immediate: true })
 
   .map-header__title {
     font-size: 1.5rem;
-  }
-
-  .map-stats--desktop {
-    display: none;
-  }
-
-  .map-stats--mobile {
-    display: block;
   }
 }
 

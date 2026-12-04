@@ -76,8 +76,8 @@ onUnmounted(() => clearInterval(intervalId))
   display: flex;
   flex-flow: column;
   align-items: center;
-  width: 25rem;
   overflow: hidden;
+  text-align: center;
 }
 
 .task__info {

@@ -7,7 +7,17 @@ const route = useRoute()
 </script>
 
 <template>
-  <div class="modal">
-    <TaskMonitor :task="route.params.task"/>
+  <div class="page">
+    <main class="task-section">
+      <TaskMonitor :task="route.params.task"/>
+    </main>
   </div>
 </template>
+
+<style lang="scss" scoped>
+.task-section {
+  width: min(100%, 25rem);
+  max-width: var(--content-width);
+  margin: var(--section-padding);
+}
+</style>

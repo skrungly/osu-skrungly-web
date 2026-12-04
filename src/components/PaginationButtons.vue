@@ -14,20 +14,19 @@ const page = defineModel<number>({ default: 1 })
 <template>
   <div class="page-controls">
     <button
-      class="page-button"
+      class="button"
       @click="() => page = Math.max(1, page - 1)"
-      :class="{ 'page-button--hidden': page == 1 }"
-      :disabled="loading"
+      :class="{ 'hidden': page == 1, 'loading': loading }"
     >
       &laquo; prev
     </button>
 
-    <span class="highlight-text">{{ page }}</span>
+    <span class="text--highlight">{{ page }}</span>
 
     <button
-      class="page-button"
+      class="button"
       @click="() => page = finalPage ? Math.min(finalPage, page + 1) : page + 1"
-      :class="{ 'page-button--hidden': page == finalPage }"
+      :class="{ 'hidden': page == finalPage, 'loading': loading }"
       :disabled="loading"
     >
       next &raquo;
@@ -42,24 +41,5 @@ const page = defineModel<number>({ default: 1 })
   align-items: center;
   cursor: default;
   user-select: none;
-}
-
-.page-button {
-  color: var(--text-colour-tertiary);
-  cursor: pointer;
-}
-
-.page-button--hidden {
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.page-button:disabled {
-  opacity: 50%;
-  cursor: wait;
-}
-
-.page-button:hover {
-  color: var(--text-colour-secondary);
 }
 </style>

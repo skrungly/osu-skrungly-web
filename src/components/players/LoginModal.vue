@@ -72,17 +72,7 @@ async function attemptLogin() {
     return
   }
 
-  try {
-    var response = await auth.login(username.value ?? "", password.value ?? "")
-  } catch (e) {
-    if (e instanceof Error) {
-      password.showError(e.message)
-    } else {
-      password.showError("failed to ")
-    }
-
-    return
-  }
+  var response = await auth.login(username.value ?? "", password.value ?? "")
 
   if (auth.player) {
     resetForm()
@@ -113,14 +103,14 @@ watch(() => username.value, checkUsername)
 
       <form @submit.prevent="attemptLogin" class="login-form">
         <label for="username">username</label>
-        <input v-model="username.value" id="username" type="text" :class="username.style">
-        <span class="error-text" :class="{'error-text--hidden': !username.style.error}">{{ username.errorMessage }}</span>
+        <input v-model="username.value" id="username" type="text" class="input" :class="username.getStyle()">
+        <span class="text--error" :class="{'text--hidden': !username.errorMessage}">{{ username.errorMessage }}</span>
 
         <label for="password">password</label>
-        <input v-model="password.value" id="password" type="password" :class="password.style">
-        <span class="error-text" :class="{'error-text--hidden': !password.style.error}">{{ password.errorMessage }}</span>
+        <input v-model="password.value" id="password" type="password" class="input" :class="password.getStyle()">
+        <span class="text--error" :class="{'text--hidden': !password.errorMessage}">{{ password.errorMessage }}</span>
 
-        <button class="highlight-button" type="submit">login</button>
+        <button class="button button--highlight" type="submit">login</button>
       </form>
     </Section>
   </Modal>

@@ -34,11 +34,8 @@ const canEdit = ref(false)
 const currentlyEditing = ref(false)
 
 const unsavedChanges = ref(false)
-const savePromptStyle = ref<{
-  error?: boolean
-  warning?: boolean
-  loading?: boolean
-}>({})
+const submittingChanges = ref(false)
+const invalidChanges = ref(false)
 
 const inputName = inputStateFactory("")
 const inputUserpage = inputStateFactory("")
@@ -76,7 +73,8 @@ function resetInfoEdits() {
   banner.value.file = null
 
   unsavedChanges.value = false
-  savePromptStyle.value = { warning: true }
+  submittingChanges.value = false
+  invalidChanges.value = false
 }
 
 async function fetchPlayerInfo() {
@@ -84,6 +82,8 @@ async function fetchPlayerInfo() {
   playerModes.value = []
   canEdit.value = false
   unsavedChanges.value = false
+  submittingChanges.value = false
+  invalidChanges.value = false
 
   var response = await api.get(`/players/${route.params.id}`)
 
@@ -138,10 +138,7 @@ async function uploadEdits() {
 
   inputName.clearStyle()
   inputUserpage.clearStyle()
-  savePromptStyle.value = {
-    warning: true,
-    loading: true,
-  }
+  submittingChanges.value = true
 
   if (unsavedChanges.value) {
     var infoResponse = await api.patch(`/players/${auth.player.id}`, edits)
@@ -149,19 +146,20 @@ async function uploadEdits() {
     if (infoResponse.status == 401) {
       auth.expired = true
       auth.logout()
+      currentlyEditing.value = false
       return
 
     } else if (infoResponse.status == 422) {
       const reasons = await infoResponse.json()
       if (reasons.name) inputName.showError(reasons.name.join("\r\n"))
       if (reasons.userpage_content) inputUserpage.showError(reasons.userpage_content.join("\r\n"))
-      savePromptStyle.value = { error: true }
+      invalidChanges.value = true
       return
 
     // anything else is unexpected behaviour!
     } else if (!infoResponse.ok) {
       pageError.value = `failed to update user info [${infoResponse.status}]`
-      savePromptStyle.value = { error: true }
+      invalidChanges.value = true
       return
     }
 
@@ -188,12 +186,12 @@ async function uploadEdits() {
 
     } else if (bannerResponse.status == 413) {
       pageError.value = "file upload too large (max 50MB)"
-      savePromptStyle.value = { error: true }
+      invalidChanges.value = true
       return
 
     } else if (!bannerResponse.ok) {
       pageError.value = `failed to update banner image [${bannerResponse.status}]`
-      savePromptStyle.value = { error: true }
+      invalidChanges.value = true
       return
     }
   }
@@ -250,12 +248,12 @@ watch(() => auth.player, resetInfoEdits)
 
 <template>
   <Section class="container" v-if="pageError">
-    <span class="error-text">{{ pageError }}</span>
+    <span class="text--error">{{ pageError }}</span>
   </Section>
 
   <Section v-if="playerInfo" :banner-src="banner.path ?? undefined" allow-full-width>
     <template #banner>
-      <div v-if="currentlyEditing" class="banner-input" :class="{'banner-input--hidden': banner.file}">
+      <div v-if="currentlyEditing" class="banner-input" :class="{ 'banner-input--hidden': banner.file }">
         <div class="banner-input__prompt">
           <span>
             <FontAwesomeIcon icon="file-arrow-up" /> choose a banner image!
@@ -270,25 +268,25 @@ watch(() => auth.player, resetInfoEdits)
       <div class="banner-buttons">
         <button
           v-if="canEdit"
-          class="settings-button"
+          class="button button--solid banner-button--left"
           @click="() => showAccountModal = true"
         >
           <FontAwesomeIcon icon="user-gear" />
-          <span class="button-text">settings</span>
+          <span class="media--tablet">settings</span>
         </button>
 
         <button
           v-if="canEdit"
-          class="edit-button"
+          class="button button--solid banner-button--right"
           :disabled="unsavedChanges"
           @click="() => currentlyEditing = !currentlyEditing"
         >
           <span v-if="currentlyEditing">
-            <span class="button-text">cancel</span>
+            <span class="media--tablet">cancel</span>
             <FontAwesomeIcon icon="circle-xmark" />
           </span>
           <span v-else>
-            <span class="button-text">edit profile</span>
+            <span class="media--tablet">edit profile</span>
             <FontAwesomeIcon icon="pen-to-square" />
           </span>
         </button>
@@ -298,23 +296,23 @@ watch(() => auth.player, resetInfoEdits)
     <div class="userpage-header">
       <div class="userpage-identity">
         <img :src="`${AVATAR_URL}/${playerInfo.id}`" />
-        <input v-if="currentlyEditing" type="text" :class="inputName.style" maxlength="15" v-model="inputName.value" />
+        <input v-if="currentlyEditing" type="text" class="input" :class="inputName.getStyle()" maxlength="15" v-model="inputName.value" />
         <span v-else class="userpage-name">
           {{ playerInfo.name }}
           <PlayerActivityIndicator :player="playerInfo" minimal/>
         </span>
-        <span class="error-text" :class="{'error-text--hidden': !inputName.style.error}">{{ inputName.errorMessage }}</span>
+        <span class="text--error" :class="{ 'text--hidden': !inputName.errorMessage} ">{{ inputName.errorMessage }}</span>
       </div>
 
       <textarea v-if="currentlyEditing"
-        class="userpage-content"
-        :class="inputUserpage.style"
+        class="input userpage-content"
+        :class="inputUserpage.getStyle()"
         type="text"
         maxlength="2048"
         v-model="inputUserpage.value"
       ></textarea>
       <span v-else-if="auth.player" class="userpage-content">{{ playerInfo.userpage_content }}</span>
-      <span class="error-text" :class="{'error-text--hidden': !inputUserpage.style.error}">{{ inputUserpage.errorMessage }}</span>
+      <span class="text--error" :class="{ 'text--hidden': !inputUserpage.errorMessage }">{{ inputUserpage.errorMessage }}</span>
 
       <div class="mode-buttons">
         <GameModeRadioButtons v-model="currentMode" :modes="playerModes"/>
@@ -329,24 +327,24 @@ watch(() => auth.player, resetInfoEdits)
     </div>
   </Section>
 
-  <Section v-if="playerInfo" allow-full-width>
-    <h2 class="score-list__header"><FontAwesomeIcon icon="trophy"/> top plays</h2>
+  <Section v-if="playerInfo" allow-full-width class="flex-column">
+    <span class="text--section-title"><FontAwesomeIcon icon="trophy"/> top scores</span>
     <ScoreList :player="playerInfo" :mode="currentMode" sort="pp" :status="api.ScoreStatusQuery.Best" :page-limit="10"/>
   </Section>
 
-  <Section v-if="playerInfo" allow-full-width>
-    <h2 class="score-list__header"><FontAwesomeIcon icon="clock-rotate-left"/> recent plays</h2>
+  <Section v-if="playerInfo" allow-full-width class="flex-column">
+    <span class="text--section-title"><FontAwesomeIcon icon="clock-rotate-left"/> recent scores</span>
     <ScoreList :player="playerInfo" :mode="currentMode" sort="recent" :page-limit="10"/>
   </Section>
 
-  <div v-if="currentlyEditing" class="edit-controls" :class="{'edit-controls--hidden': !unsavedChanges}">
-    <Section :class="savePromptStyle">
-      <p v-if="savePromptStyle.loading">uploading changes...</p>
-      <p v-else-if="savePromptStyle.warning">your profile has unsaved changes!</p>
-      <p v-else>failed to save changes!</p>
-      <div class="container">
-        <button @click="uploadEdits"><FontAwesomeIcon icon="floppy-disk" /> save!</button>
-        <button @click="resetInfoEdits"><FontAwesomeIcon icon="rotate-left" /> restore!</button>
+  <div v-if="currentlyEditing" class="edit-controls" :class="{ 'edit-controls--hidden': !unsavedChanges }">
+    <Section class="edit-controls__section" :class="{ 'edit-controls__section--confirm': !unsavedChanges }">
+      <p v-if="submittingChanges">uploading changes...</p>
+      <p v-else-if="invalidChanges">failed to save changes!</p>
+      <p v-else>your profile has unsaved changes!</p>
+      <div class="flex-row" :class="{ 'loading': submittingChanges }">
+        <button @click="uploadEdits" class="button"><FontAwesomeIcon icon="floppy-disk" /> save!</button>
+        <button @click="resetInfoEdits" class="button"><FontAwesomeIcon icon="rotate-left" /> restore!</button>
       </div>
     </Section>
   </div>
@@ -362,24 +360,18 @@ watch(() => auth.player, resetInfoEdits)
   justify-content: space-between;
   height: 100%;
 
-  button {
+  .button {
     min-width: 10rem;
-    background-color: var(--block-bg-colour);
     transition: opacity 0.5s;
     z-index: 0;
   }
 
-  .settings-button {
+  .banner-button--left {
     padding-right: 1.5rem;
   }
 
-  .edit-button {
+  .banner-button--right {
     padding-left: 1.5rem;
-  }
-
-  .edit-button:disabled {
-    opacity: 75%;
-    cursor: not-allowed;
   }
 }
 
@@ -477,7 +469,7 @@ watch(() => auth.player, resetInfoEdits)
 .edit-controls {
   position: sticky;
   bottom: var(--section-margin);
-  width: 18rem;
+  width: 25rem;
   opacity: 100%;
   visibility: visible;
 
@@ -491,11 +483,6 @@ watch(() => auth.player, resetInfoEdits)
   align-self: center;
 
   text-align: center;
-
-  section {
-    flex-grow: 1;
-    box-shadow: var(--shadow-large), var(--shadow-medium);
-  }
 }
 
 .edit-controls--hidden {
@@ -509,8 +496,13 @@ watch(() => auth.player, resetInfoEdits)
     bottom 0s ease 0.5s;
 }
 
-.score-list__header {
-  font-size: 1.25rem;
+.edit-controls__section {
+  border: 1px solid var(--text-colour-warning);
+  box-shadow: var(--shadow-large), var(--shadow-medium);
+}
+
+.edit-controls__section--confirm {
+  border: unset;
 }
 
 @media screen and (max-width: 50em) {
@@ -562,28 +554,19 @@ watch(() => auth.player, resetInfoEdits)
   .banner-buttons {
     align-items: center;
 
-    button {
+    .button {
       min-width: 0rem;
       top: 0.75rem;
+      padding: 0.5rem 0.25rem;
     }
 
-    .settings-button {
+    .banner-button--left {
       left: 0.75rem;
-      padding: 0.5rem 0.25rem;
     }
 
-    .edit-button {
+    .banner-button--right {
       right: 0.75rem;
-      padding: 0.5rem 0.25rem;
     }
-
-    .button-text {
-      display: none;
-    }
-  }
-
-  .banner-input__hint {
-    display: none;
   }
 }
 </style>

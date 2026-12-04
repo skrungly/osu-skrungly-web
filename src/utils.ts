@@ -12,39 +12,47 @@ export interface ValidationStyle {
 
 export interface InputState<T> {
   value: T | null
-  style: ValidationStyle
+  confirmed: boolean
   errorMessage: string | null
 
-  confirm: () => void
-  showError: (msg: string) => void
-  clearStyle: () => void
   reset: () => void
+  showError: (msg: string) => void
+  getStyle: () => Record<string, boolean | undefined>
+  clearStyle: () => void
+  confirm: () => void
 }
 
 export function inputStateFactory<T>(initial: T | null = null): Reactive<InputState<T>> {
   let state: InputState<T> = {
     value: initial,
-    style: {},
+    confirmed: false,
     errorMessage: null,
-
-    confirm() {
-      this.style = { confirm: true }
-    },
-
-    showError(msg: string) {
-      this.errorMessage = msg
-      this.style = { error: true }
-    },
-
-    clearStyle() {
-      this.style = {}
-    },
 
     reset() {
       this.value = initial
-      this.style = {}
+      this.clearStyle()
+    },
+
+    showError(msg: string) {
+      this.confirmed = false
+      this.errorMessage = msg
+    },
+
+    getStyle() {
+      return {
+        "input--confirm": this.confirmed ? true : undefined,
+        "input--error": this.errorMessage ? true : undefined,
+      }
+    },
+
+    clearStyle() {
+      this.confirmed = false
       this.errorMessage = null
-    }
+    },
+
+    confirm() {
+      this.confirmed = true
+    },
   }
 
   return reactive(state)
