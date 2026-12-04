@@ -207,12 +207,13 @@ export interface Score {
   userid: number
   perfect: boolean
   online_checksum: string
+  pinned: number
 
   beatmap: Beatmap
   player: Player
 }
 
-export type ScoreSortOption = "recent" | "score" | "pp" | "combo" | "length" | "frontpage"
+export type ScoreSortOption = "recent" | "score" | "pp" | "combo" | "length" | "frontpage" | "pinned"
 
 export interface ScoreQuery extends PaginationOptions, QueryParameters {
   player?: number
@@ -220,6 +221,7 @@ export interface ScoreQuery extends PaginationOptions, QueryParameters {
   sort?: ScoreSortOption
   mode?: GameMode
   status?: ScoreStatusQuery | ScoreStatus
+  pinned?: boolean
 }
 
 export type TaskState = "FAILURE" | "PENDING" | "RECEIVED" | "RETRY" | "REVOKED" | "STARTED" | "SUCCESS"

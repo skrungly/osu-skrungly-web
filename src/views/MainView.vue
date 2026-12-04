@@ -127,7 +127,7 @@ nav {
 @media screen and (max-width: 35em) {
   header {
     padding: var(--section-padding);
-    width: calc(100vw - 2 * var(--section-padding));
+    width: 100vw;
   }
 
   nav {

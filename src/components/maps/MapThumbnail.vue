@@ -82,6 +82,7 @@ function mapDifficultyStyle(diffValue: number) {
   text-shadow: var(--shadow-text);
 
   background-image: linear-gradient(175deg, transparent, #0008);
+  color: var(--text-colour-primary);
 }
 
 @media screen and (max-width: 35rem) {

@@ -6,8 +6,8 @@ const modalOpen = defineModel<boolean>("open")
 
 <template>
   <Transition name="modal">
-    <div v-if="modalOpen" class="modal-backdrop" @click="modalOpen = false">
-      <div @click.stop>
+    <div v-if="modalOpen" class="modal__backdrop" @click="modalOpen = false">
+      <div @click.stop class="modal__content">
         <slot></slot>
       </div>
     </div>
@@ -15,14 +15,15 @@ const modalOpen = defineModel<boolean>("open")
 </template>
 
 <style lang="scss" scoped>
-.modal-backdrop {
+.modal__backdrop {
   position: fixed;
   top: 0;
   left: 0;
-  width: calc(100vw - 2 * var(--section-padding));
-  height: calc(100vh - 2 * var(--section-padding));
+  width: 100vw;
+  height: 100vh;
   background-color: #00000040;
   backdrop-filter: blur(16px);
+  z-index: 2;
 
   opacity: 100%;
   visibility: visible;
@@ -40,6 +41,11 @@ const modalOpen = defineModel<boolean>("open")
   transition:
     visibility 0.25s,
     opacity 0.25s;
+}
+
+.modal__content {
+  max-height: 100%;
+  max-width: 100%;
 }
 
 .modal-enter-from, .modal-leave-to {

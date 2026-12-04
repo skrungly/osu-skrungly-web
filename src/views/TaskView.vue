@@ -4,18 +4,23 @@ import { useRoute } from "vue-router"
 import TaskMonitor from "@/components/tasks/TaskMonitor.vue"
 
 const route = useRoute()
+
+const taskUuid = route.params.task as string
 </script>
 
 <template>
   <div class="page">
     <main class="task-section">
-      <TaskMonitor :task="route.params.task"/>
+      <TaskMonitor :task="taskUuid" @task-update="undefined"/>
     </main>
   </div>
 </template>
 
 <style lang="scss" scoped>
 .task-section {
+  display: flex;
+  flex-flow: column;
+
   width: min(100%, 25rem);
   max-width: var(--content-width);
   margin: var(--section-padding);

@@ -1,26 +1,32 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from "vue"
+import { computed, onMounted, onUnmounted, ref } from "vue"
 import * as api from "@/api"
-import { ValidationStyle } from "@/utils"
 import Section from "@/components/Section.vue"
 
-const props = defineProps(["task"])
+const props = defineProps<{ task: string }>()
+const emit = defineEmits<{
+  (e: "taskUpdate"): void
+}>()
 
 const UPDATE_INTERVAL_MS = 500
 let intervalId: number | undefined
 
 const taskState = ref<Partial<api.Task>>({})
-const taskStyle = ref<ValidationStyle>({
-  confirm: false,
-  error: false
-})
+
+const taskComplete = ref(false)
+const taskError = ref(false)
+
+const taskStyle = computed(() => ({
+  "task--confirm": taskComplete.value,
+  "task--error": taskError.value,
+}))
 
 async function updateTaskState() {
   const response = await api.get(`/tasks/${props.task}`)
 
   if (!response.ok) {
     taskState.value.status = `unknown error while fetching task status [${response.status}]`
-    taskStyle.value = { error: true }
+    taskError.value = true
     clearInterval(intervalId)
     return
   }
@@ -28,13 +34,13 @@ async function updateTaskState() {
   taskState.value = await response.json()
 
   if (taskState.value.state == "SUCCESS") {
-    taskStyle.value = { confirm: true }
+    taskComplete.value = true
     taskState.value.status += "!"
     document.getElementById("download")?.click()
     clearInterval(intervalId)
 
   } else if (taskState.value.state == "FAILURE") {
-    taskStyle.value = { error: true }
+    taskError.value = true
     clearInterval(intervalId)
 
   } else {
@@ -55,20 +61,16 @@ onUnmounted(() => clearInterval(intervalId))
   <Section class="task" :class="taskStyle">
     <label for="progress">{{ taskState.status }}</label>
     <progress
-      v-if="!taskStyle.error"
+      v-if="!taskError"
       id="progress"
       :max="taskState.total ? taskState.total : 1"
       :value="taskState.current ? taskState.current : 0"
     />
 
-    <span v-if="!taskStyle.error" class="task__info">
+    <span v-if="!taskError" class="task__info">
       your download will start automatically
     </span>
   </Section>
-
-  <a id="download" v-if="taskState.result" :href="taskState.result">
-    <button class="highlight-button">download</button>
-  </a>
 </template>
 
 <style lang="scss" scoped>
@@ -76,8 +78,20 @@ onUnmounted(() => clearInterval(intervalId))
   display: flex;
   flex-flow: column;
   align-items: center;
+
   overflow: hidden;
   text-align: center;
+
+  border: 1px solid transparent;
+  transition: border 0.5s ease;
+}
+
+.task--error {
+  border: 1px solid var(--text-colour-error);
+}
+
+.task--confirm {
+  border: 1px solid var(--text-colour-confirm);
 }
 
 .task__info {

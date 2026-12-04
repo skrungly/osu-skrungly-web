@@ -40,6 +40,8 @@ const invalidChanges = ref(false)
 const inputName = inputStateFactory("")
 const inputUserpage = inputStateFactory("")
 
+const lastPinsUpdate = ref<number | undefined>(undefined)
+
 type ValidFileInputEvent = Event & {
   target: HTMLInputElement & {
     files: FileList
@@ -328,13 +330,38 @@ watch(() => auth.player, resetInfoEdits)
   </Section>
 
   <Section v-if="playerInfo" allow-full-width class="flex-column">
+    <span class="text--section-title"><FontAwesomeIcon icon="thumbtack"/> pinned scores</span>
+    <ScoreList
+      :player="playerInfo"
+      :mode="currentMode"
+      pinned
+      sort="pinned"
+      :page-limit="10"
+      :last-updated-at="lastPinsUpdate"
+    />
+  </Section>
+
+  <Section v-if="playerInfo" allow-full-width class="flex-column">
     <span class="text--section-title"><FontAwesomeIcon icon="trophy"/> top scores</span>
-    <ScoreList :player="playerInfo" :mode="currentMode" sort="pp" :status="api.ScoreStatusQuery.Best" :page-limit="10"/>
+    <ScoreList
+      :player="playerInfo"
+      :mode="currentMode"
+      sort="pp"
+      :status="api.ScoreStatusQuery.Best"
+      :page-limit="10"
+      @refresh-pins="lastPinsUpdate = Date.now()"
+    />
   </Section>
 
   <Section v-if="playerInfo" allow-full-width class="flex-column">
     <span class="text--section-title"><FontAwesomeIcon icon="clock-rotate-left"/> recent scores</span>
-    <ScoreList :player="playerInfo" :mode="currentMode" sort="recent" :page-limit="10"/>
+    <ScoreList
+      :player="playerInfo"
+      :mode="currentMode"
+      sort="recent"
+      :page-limit="10"
+      @refresh-pins="lastPinsUpdate = Date.now()"
+    />
   </Section>
 
   <div v-if="currentlyEditing" class="edit-controls" :class="{ 'edit-controls--hidden': !unsavedChanges }">
@@ -551,22 +578,18 @@ watch(() => auth.player, resetInfoEdits)
 }
 
 @media screen and (max-width: 35em) {
-  .banner-buttons {
-    align-items: center;
+  .banner-buttons .button {
+    min-width: 0rem;
+    top: 0.75rem;
+    padding: 0.5rem 0.25rem;
+  }
 
-    .button {
-      min-width: 0rem;
-      top: 0.75rem;
-      padding: 0.5rem 0.25rem;
-    }
+  .banner-buttons .banner-button--left {
+    left: 0.75rem;
+  }
 
-    .banner-button--left {
-      left: 0.75rem;
-    }
-
-    .banner-button--right {
-      right: 0.75rem;
-    }
+  .banner-buttons .banner-button--right {
+    right: 0.75rem;
   }
 }
 </style>

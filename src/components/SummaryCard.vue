@@ -20,7 +20,7 @@ const bgStyle = computed(() => ({ "background-image": `url('${bgImg.value}')`}))
 .summary {
   white-space: nowrap;
   padding: 0.5rem;
-  height: 4rem;
+  height: 5rem;
   border-radius: var(--border-radius);
 }
 
@@ -47,7 +47,7 @@ const bgStyle = computed(() => ({ "background-image": `url('${bgImg.value}')`}))
 
 @media screen and (max-width: 35em) {
   .summary {
-    height: 2.5rem;
+    height: 3rem;
     padding: 0.25rem;
   }
 }

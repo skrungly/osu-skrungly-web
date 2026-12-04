@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue"
 
-import { Score } from "@/api"
+import * as api from "@/api"
 import { timeAgo } from "@/utils"
 
 import SummaryCard from "../SummaryCard.vue"
@@ -9,11 +9,19 @@ import MapThumbnail from "../maps/MapThumbnail.vue"
 import ScoreSummaryLine from "./ScoreSummaryLine.vue"
 import PlayerAvatar from "../players/PlayerAvatar.vue"
 import ScoreRankingOverlay from "./ScoreRankingOverlay.vue"
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
 
 const props = defineProps<{
-  score?: Score
+  score?: api.Score
   rank?: number
   showPlayer?: boolean
+
+  canMoveUp?: boolean
+  canMoveDown?: boolean
+}>()
+
+const emit = defineEmits<{
+  (e: "movePin", steps: number): void
 }>()
 
 const timestamp = computed(
@@ -55,6 +63,26 @@ const timestamp = computed(
         weighted {{ (score.pp * 0.95 ** (rank - 1)).toFixed(0) }}pp
       </div>
     </span>
+
+    <div v-if="canMoveUp || canMoveDown" class="score-card__buttons">
+      <button
+        @click="canMoveUp ? emit('movePin', 1) : undefined"
+        @click.stop
+        class="button"
+        :class="{ 'hidden': !canMoveUp }"
+      >
+        <FontAwesomeIcon icon="fa-angle-up"/>
+      </button>
+
+      <button
+        @click="canMoveDown ? emit('movePin', -1) : undefined"
+        @click.stop
+        class="button"
+        :class="{ 'hidden': !canMoveDown }"
+      >
+        <FontAwesomeIcon icon="fa-angle-down"/>
+      </button>
+    </div>
   </SummaryCard>
 
   <SummaryCard v-else empty/>
@@ -147,6 +175,20 @@ const timestamp = computed(
   color: var(--text-colour-secondary);
 }
 
+.score-card__buttons {
+  display: flex;
+  flex-flow: column;
+  justify-content: center;
+  height: 100%;
+
+  // absorb margin from .score-card__pp
+  margin-left: -0.5rem;
+}
+
+.score-card__buttons .button {
+  padding: 0.25rem;
+}
+
 @media screen and (max-width: 35em) {
   .score-card {
     font-size: 0.9rem;
@@ -162,6 +204,10 @@ const timestamp = computed(
 
   .score-card__info {
     font-size: 0.9rem;
+  }
+
+  .score-card__buttons .button {
+    padding: 0;
   }
 }
 </style>
