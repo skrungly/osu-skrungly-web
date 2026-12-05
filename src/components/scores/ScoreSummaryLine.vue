@@ -13,7 +13,7 @@ const props = defineProps<{ score: api.Score }>()
     &middot;
     <span>{{ score.acc.toFixed(2).toLocaleString() }}%</span>
     &middot;
-    <span :class="{ 'highlight-text': score.perfect }">
+    <span :class="{ 'text--highlight': score.perfect }">
       {{ score.max_combo.toLocaleString() }}x
     </span>
   </div>
