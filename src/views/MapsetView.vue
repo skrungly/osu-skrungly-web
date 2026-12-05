@@ -91,8 +91,10 @@ watch(() => route.params.id, fetchMapset, { immediate: true })
         <option v-for="map in mapset.sort((a, b) => b.diff - a.diff)" :value="map">{{ map.version }} ({{ map.diff.toFixed(2) }}&starf;)</option>
       </select>
 
-      <div class="map-stats media--tablet">
-        <MapStatsSection v-if="beatmap" :beatmap="beatmap"/>
+      <div class="media--tablet">
+        <div class="map-stats">
+          <MapStatsSection v-if="beatmap" :beatmap="beatmap"/>
+        </div>
       </div>
     </div>
   </Section>
@@ -160,13 +162,20 @@ watch(() => route.params.id, fetchMapset, { immediate: true })
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 1rem;
 }
 
 .map-header__select {
+  min-width: 0;
   width: 20rem;
+  text-overflow: ellipsis;
 }
 
-.map-stats.media--tablet {
+.map-header__options .media--tablet {
+  flex-shrink: 0;
+}
+
+.media--tablet .map-stats {
   display: flex;
   flex-flow: column;
   justify-content: end;
