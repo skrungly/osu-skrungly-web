@@ -112,7 +112,7 @@ watch(() => route.params.id, fetchMapset, { immediate: true })
     <ScoreList
       :map="beatmap"
       :mode="beatmap.mode"
-      :sort="globalScores && [api.BeatmapStatus.Ranked, api.BeatmapStatus.Approved].includes(beatmap.status) ? 'pp' : 'score'"
+      sort="score"
       :status="globalScores ? api.ScoreStatusQuery.Best : api.ScoreStatusQuery.Passed"
       :player="!globalScores && auth.player ? auth.player : undefined"
       :page-limit="5"
