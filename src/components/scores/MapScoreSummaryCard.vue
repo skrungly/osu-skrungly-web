@@ -64,6 +64,7 @@ const timestamp = computed(
       </div>
     </span>
 
+    <!-- optional buttons for the user's own pinned scores list -->
     <div v-if="canMoveUp || canMoveDown" class="score-card__buttons">
       <button
         @click="canMoveUp ? emit('movePin', 1) : undefined"
@@ -207,7 +208,9 @@ const timestamp = computed(
   }
 
   .score-card__buttons .button {
-    padding: 0;
+    // maximise size of the buttons on mobile
+    padding: 0.125rem;
+    margin-right: -0.5rem;
   }
 }
 </style>
