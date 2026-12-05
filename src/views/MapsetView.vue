@@ -79,7 +79,10 @@ watch(() => route.params.id, fetchMapset, { immediate: true })
 <template>
   <Section v-if="mapset.length && beatmap" :style="headerStyle" class="map-header" allow-full-width>
     <div class="map-header__info text--shadow">
-      <span class="map-header__title">{{ beatmap.artist }} - {{ beatmap.title }}</span>
+      <a :href="`https://osu.ppy.sh/beatmapsets/${beatmap.set_id}`" class="map-header__title">
+        {{ beatmap.artist }} - {{ beatmap.title }}
+      </a>
+
       <span class="map-header__creator">mapped by {{ beatmap.creator }}</span>
     </div>
 
