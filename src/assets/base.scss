@@ -313,6 +313,28 @@ a {
   transition: opacity 0.5s;
 }
 
+.loading--spinner {
+  width: 3rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: 80%;
+
+  background:
+    radial-gradient(farthest-side, var(--text-colour-secondary) 100%, transparent) top/0.5rem 0.5rem no-repeat,
+    conic-gradient(transparent 30%, var(--text-colour-secondary));
+
+  mask: radial-gradient(farthest-side, transparent calc(100% - 0.5rem), black 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 0.5rem), black 0);
+
+  animation: spin 1s infinite linear;
+}
+
+@keyframes spin {
+  100% {
+    transform: rotate(1turn)
+  }
+}
+
 .card {
   border-radius: var(--border-radius);
   border: var(--section-border);

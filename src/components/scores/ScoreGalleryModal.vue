@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome"
-import { computed } from "vue"
+import { computed, ref, toRef, watch } from "vue"
 
 import { auth } from "@/store.js"
 import * as api from "@/api"
@@ -15,6 +15,9 @@ const props = defineProps<{ score?: api.Score }>()
 const emit = defineEmits<{
   (e: "changePinState"): void
 }>()
+
+const score = toRef(props, "score")
+const loading = ref(true)
 
 const modalOpen = defineModel<boolean>("open")
 const canPin = computed(
@@ -33,18 +36,24 @@ async function togglePinnedStatus() {
   props.score.pinned = position
   emit("changePinState")
 }
+
+watch(score, () => loading.value = true)
 </script>
 
 <template>
   <Modal :open="modalOpen && score !== undefined" @update:open="state => modalOpen = state">
     <div class="score-gallery" @click="() => modalOpen = false">
-      <div class="score-gallery__image">
+      <div @click.stop class="score-gallery__image">
+        <div v-if="loading" class="loading">
+          <div class="loading--spinner"></div>
+        </div>
         <img
           v-if="score"
           :src="`${SKRUNGLY_API_URL}/scores/${score.id}/screen`"
           width="1920"
           height="1080"
           @click.stop
+          @load="loading = false"
         />
       </div>
 
@@ -86,14 +95,26 @@ async function togglePinnedStatus() {
 }
 
 .score-gallery__image {
+  position: relative;
+
   min-height: 0;
   height: auto;
   aspect-ratio: 16 / 9;
   max-width: 100%;
   margin-top: 5vh;
 
-  background-color: hsla(0, 0%, 0%, 35%);
+  background-color: hsla(0, 0%, 0%, 25%);
   border-radius: var(--border-radius);
+}
+
+.score-gallery__image .loading {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .score-gallery__image img {
