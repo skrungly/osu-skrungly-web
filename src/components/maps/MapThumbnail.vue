@@ -32,8 +32,9 @@ function mapDifficultyStyle(diffValue: number) {
 
       const interval = (diffValue - prevThreshold) / (threshold - prevThreshold)
       const hue = prevHue + interval * (diffHue - prevHue)
+      const sat = Math.min(100, diffValue * 100)
 
-      colour = `hsl(${hue}, 100%, ${40 - darkness}%)`
+      colour = `hsl(${hue}, ${sat}%, ${40 - darkness}%)`
       break
     }
 
