@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from "vue"
+import { computed, nextTick, onMounted, onUnmounted, ref } from "vue"
 import * as api from "@/api"
 import Section from "@/components/Section.vue"
 
@@ -21,6 +21,8 @@ const taskStyle = computed(() => ({
   "task--error": taskError.value,
 }))
 
+const downloadAutomatically = ref(false)
+
 async function updateTaskState() {
   const response = await api.get(`/tasks/${props.task}`)
 
@@ -36,7 +38,11 @@ async function updateTaskState() {
   if (taskState.value.state == "SUCCESS") {
     taskComplete.value = true
     taskState.value.status += "!"
-    document.getElementById("download")?.click()
+
+    if (downloadAutomatically.value) {
+      nextTick(document.getElementById("download")?.click)
+    }
+
     clearInterval(intervalId)
 
   } else if (taskState.value.state == "FAILURE") {
@@ -44,6 +50,7 @@ async function updateTaskState() {
     clearInterval(intervalId)
 
   } else {
+    downloadAutomatically.value = true
     taskState.value.status += "..."
   }
 }
@@ -68,9 +75,23 @@ onUnmounted(() => clearInterval(intervalId))
     />
 
     <span v-if="!taskError" class="task__info">
-      your download will start automatically
+      <span v-if="taskComplete">
+        your download is ready
+      </span>
+      <span v-else-if="downloadAutomatically">
+        your download will start automatically
+      </span>
+      <span v-else>
+        your download will be ready soon
+      </span>
     </span>
   </Section>
+
+  <Transition name="fade">
+    <a id="download" v-if="taskState.result" :href="taskState.result" class="button button--highlight" download>
+      download
+    </a>
+  </Transition>
 </template>
 
 <style lang="scss" scoped>
@@ -78,6 +99,7 @@ onUnmounted(() => clearInterval(intervalId))
   display: flex;
   flex-flow: column;
   align-items: center;
+  width: 100%;
 
   overflow: hidden;
   text-align: center;

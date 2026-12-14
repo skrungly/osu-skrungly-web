@@ -20,6 +20,8 @@ const taskUuid = route.params.task as string
 .task-section {
   display: flex;
   flex-flow: column;
+  align-items: center;
+  gap: var(--section-margin);
 
   width: min(100%, 25rem);
   max-width: var(--content-width);
