@@ -81,6 +81,8 @@ export enum BeatmapStatus {
 
 export interface Beatmap {
   id: number
+  server: "osu!" | "private" | "rate"
+
   set_id: number
   status: BeatmapStatus,
   md5: string,
@@ -102,6 +104,7 @@ export interface Beatmap {
   od: number
   hp: number
   diff: number
+  pattern_md5: string | null
 
   popularity?: number
 }
