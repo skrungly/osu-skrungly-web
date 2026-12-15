@@ -36,7 +36,9 @@ const timestamp = computed(
       </span>
     </div>
 
-    <span class="score-card__pp">{{ score.pp.toFixed(0).toLocaleString() }}pp</span>
+    <span class="score-card__pp" :class="{'text--secondary': score.beatmap.status != 2 && score.beatmap.status != 3 || score.status != 2}">
+      {{ score.pp.toFixed(0).toLocaleString() }}pp
+    </span>
   </SummaryCard>
 
   <SummaryCard v-else empty/>
