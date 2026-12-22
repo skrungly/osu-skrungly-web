@@ -16,11 +16,25 @@ const router = useRouter()
 
 const mapset = ref<api.Beatmap[]>([])
 
-const activeDiffs = ref<api.Beatmap[]>([])
-const inactiveDiffs = ref<api.Beatmap[]>([])
+// mapsets with bancho-submitted rates can sometimes have differences
+// between difficulties if rates aren't recreated/resubmitted after
+// edits (for example, mapset 557366). if this option is enabled, only
+// custom rates will be grouped. TODO: figure out if this should be
+// user-toggleable, or if it's even necessary at all.
+const groupOriginalRates = ref(true)
 
-const baseDiffs = ref<Record<string, api.Beatmap>>({})
-const ratesByPattern = ref<Record<string, api.Beatmap[]>>({})
+const ppyDiffs = ref<api.Beatmap[]>([])
+const baseDiffs = ref<api.Beatmap[]>([])
+const unplayedDiffs = ref<api.Beatmap[]>([])
+
+// for each pattern_md5 found, keep a record of rates
+const baseRatesByPattern = ref<Record<string, api.Beatmap>>({})
+const allRatesByPattern = ref<Record<string, api.Beatmap[]>>({})
+const customRatesByPattern = ref<Record<string, api.Beatmap[]>>({})
+
+const selectableRates = computed(
+  () => groupOriginalRates.value ? allRatesByPattern.value : customRatesByPattern.value
+)
 
 const chosenDiff = ref<api.Beatmap | null>(null)
 const chosenRate = ref<api.Beatmap | null>(null)
@@ -36,9 +50,9 @@ const headerStyle = computed(() => ({
 
 async function selectDefaultDiff() {
   // choose the highest base difficulty by default
-  if (baseDiffs.value) {
-    chosenDiff.value = Object.values(baseDiffs.value)
-      .reduce((top, map) => map.diff > top.diff ? map : top)
+  if (baseRatesByPattern.value) {
+    chosenDiff.value = Object.values(baseRatesByPattern.value)
+      .reduce((top, map) => map.diff > top.diff && map.passes > 0 ? map : top)
 
     chosenRate.value = chosenDiff.value
   }
@@ -57,7 +71,6 @@ async function setRouteForDiff() {
 }
 
 async function setDiffRateFromRoute() {
-  console.log(`set rate from route ${route.hash}`)
   const beatmapId = parseInt(route.hash.replace("#", ""))
 
   if (!beatmapId) {
@@ -70,6 +83,8 @@ async function setDiffRateFromRoute() {
     return
   }
 
+  console.log(`set rate from route ${route.hash}`)
+
   const selected = mapset.value.find(m => m.id == beatmapId)
 
   if (selected) {
@@ -78,28 +93,35 @@ async function setDiffRateFromRoute() {
     await selectDefaultDiff()
   }
 
-  if (chosenRate.value?.pattern_md5) {
-    chosenDiff.value = baseDiffs.value[chosenRate.value.pattern_md5]
+  const needsBaseDiff = groupOriginalRates.value || chosenRate.value?.server === "rate"
+
+  if (chosenRate.value?.pattern_md5 && needsBaseDiff) {
+    chosenDiff.value = baseRatesByPattern.value[chosenRate.value.pattern_md5]
   } else {
     chosenDiff.value = chosenRate.value
   }
 }
 
 async function setRateOnDiffChange() {
-  if (!chosenDiff.value?.pattern_md5) {
+  if (!groupOriginalRates.value || !chosenDiff.value?.pattern_md5) {
     chosenRate.value = chosenDiff.value
     return
   }
 
-  chosenRate.value = baseDiffs.value[chosenDiff.value.pattern_md5]
+  chosenRate.value = baseRatesByPattern.value[chosenDiff.value.pattern_md5]
 }
 
 async function fetchMapset() {
   console.log(`fetch mapset ${route.params.id}`)
   mapset.value = []
 
-  activeDiffs.value = []
-  inactiveDiffs.value = []
+  ppyDiffs.value = []
+  baseDiffs.value = []
+  unplayedDiffs.value = []
+
+  baseRatesByPattern.value = {}
+  allRatesByPattern.value = {}
+  customRatesByPattern.value = {}
 
   chosenRate.value = null
   loading.value = true
@@ -116,6 +138,9 @@ async function fetchMapset() {
 
   console.log(`\nfound ${mapset.value.length} diffs. grouping rates...`)
   for (const diff of mapset.value) {
+    if (diff.server === "osu!") {
+      ppyDiffs.value.push(diff)
+    }
 
     if (diff.passes === 0) {
       // skip unplayed custom rates altogether to avoid clutter
@@ -123,24 +148,29 @@ async function fetchMapset() {
         continue
       }
 
-      inactiveDiffs.value.push(diff)
+      unplayedDiffs.value.push(diff)
     }
 
     console.log(`[${diff.version}] => ${diff.pattern_md5}`)
 
     if (diff.pattern_md5) {
       // group difficulties by their patterning
-      if (!(diff.pattern_md5 in ratesByPattern.value)) {
-        ratesByPattern.value[diff.pattern_md5] = []
+      if (!(diff.pattern_md5 in allRatesByPattern.value)) {
+        allRatesByPattern.value[diff.pattern_md5] = []
+        customRatesByPattern.value[diff.pattern_md5] = []
       }
 
-      ratesByPattern.value[diff.pattern_md5].push(diff)
+      allRatesByPattern.value[diff.pattern_md5].push(diff)
+
+      if (diff.server === "rate") {
+        customRatesByPattern.value[diff.pattern_md5].push(diff)
+      }
     }
   }
 
   console.log("\nestablishing base rates...")
   // try to figure out the base difficulty of each pattern
-  for (const [pattern, rates] of Object.entries(ratesByPattern.value)) {
+  for (const [pattern, rates] of Object.entries(allRatesByPattern.value)) {
     rates.sort((a, b) => a.bpm - b.bpm)
     // gather together a few clues to guess the base diff. there may
     // be some weird edge cases so use as much info as possible.
@@ -149,7 +179,7 @@ async function fetchMapset() {
     // the easiest case is if there's only one diff.
     if (rates.length === 1) {
       console.log(`- no other rates found [${rates[0].version}]`)
-      baseDiffs.value[pattern] = rates[0]
+      baseRatesByPattern.value[pattern] = rates[0]
       continue
     }
 
@@ -176,7 +206,7 @@ async function fetchMapset() {
         subStrDiff = rate
       }
 
-      if (rate.version.includes('1.0')) {
+      if (rate.version.match(/1\.0[0x]/)) {
         baseMultiplierCount++
         baseMultiplierDiff = baseMultiplierCount === 1 ? rate : undefined
       }
@@ -184,13 +214,13 @@ async function fetchMapset() {
 
     if (ppyBaseDiff) {
       console.log(`- found one ppy-submitted diff: [${ppyBaseDiff.version}]`)
-      baseDiffs.value[pattern] = ppyBaseDiff
+      baseRatesByPattern.value[pattern] = ppyBaseDiff
       continue
     }
 
     if (baseMultiplierDiff) {
       console.log(`- found a diff labelled '1.0': [${baseMultiplierDiff.version}]`)
-      baseDiffs.value[pattern] = baseMultiplierDiff
+      baseRatesByPattern.value[pattern] = baseMultiplierDiff
       continue
     }
 
@@ -206,23 +236,29 @@ async function fetchMapset() {
 
       if (isSubstr) {
         console.log(`- found diff name that is substring of all others [${subStrDiff.version}]`)
-        baseDiffs.value[pattern] = subStrDiff
+        baseRatesByPattern.value[pattern] = subStrDiff
+        continue
       }
     }
 
-    let ppySlowestDiff = Object.values(baseDiffs.value)
+    let ppySlowestDiff = allRatesByPattern.value[pattern]
       .filter(diff => diff.server === "osu!")
       .reduce((slowest, diff) => diff.bpm < slowest.bpm ? diff : slowest)
 
     console.log(`- assuming that lowest bpm rate corresponds to 1.0x [${ppySlowestDiff.version}]`)
     // we've tried everything. fall back to the easiest ppy diff
-    baseDiffs.value[pattern] = ppySlowestDiff
+    baseRatesByPattern.value[pattern] = ppySlowestDiff
   }
 
-  activeDiffs.value = Object.values(baseDiffs.value)
+  baseDiffs.value = [
+    ...Object.values(baseRatesByPattern.value),
+    ...ppyDiffs.value.filter(diff => !diff.pattern_md5),
+  ]
 
-  inactiveDiffs.value.sort((a, b) => b.diff - a.diff)
-  activeDiffs.value.sort((a, b) => b.diff - a.diff)
+  // sort all diff lists from hardest to easiest
+  for (const diffArray of [ppyDiffs, unplayedDiffs, baseDiffs]) {
+    diffArray.value.sort((a, b) => b.diff - a.diff)
+  }
 
   await setDiffRateFromRoute()
 
@@ -248,7 +284,11 @@ watch(() => route.params.id, fetchMapset, { immediate: true })
     <div class="map-header__diff-info">
       <div class="map-header__diff-options">
         <select class="select map-header__diff-select" v-model="chosenDiff" @change="setRateOnDiffChange">
-          <option v-for="map in baseDiffs" :value="map">
+          <option
+            v-for="map of groupOriginalRates ? baseDiffs : ppyDiffs"
+            :value="map"
+            :disabled="unplayedDiffs.includes(map)"
+          >
             {{ map.version }} ({{ map.diff.toFixed(2) }}&starf;)
           </option>
         </select>
@@ -256,10 +296,15 @@ watch(() => route.params.id, fetchMapset, { immediate: true })
         <select
           v-if="chosenDiff?.pattern_md5"
           v-model="chosenRate"
-          :disabled="ratesByPattern[chosenDiff.pattern_md5].length == 1"
+          :disabled="selectableRates[chosenDiff.pattern_md5].length == (groupOriginalRates ? 1 : 0)"
           class="select map-header__rate-select"
         >
-          <option v-for="rate in ratesByPattern[chosenDiff.pattern_md5]" :value="rate" :disabled="inactiveDiffs.includes(rate)">
+          <option v-if="!groupOriginalRates" :value="chosenDiff">{{ (1).toFixed(2) }}x</option>
+          <option
+            v-for="rate in selectableRates[chosenDiff.pattern_md5]"
+            :value="rate"
+            :disabled="unplayedDiffs.includes(rate)"
+          >
             {{ (rate.bpm / chosenDiff.bpm ).toFixed(2) }}x
           </option>
         </select>
